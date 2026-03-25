@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inspección de Vivienda – Total Home Chile SPA</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #d8d5cc;
+    --border-strong: #b0ac9f;
+    --accent: #1a4a6b;
+    --accent-light: #e8f0f7;
+    --accent2: #2d7a4f;
+    --accent2-light: #e6f4ec;
+    --warn: #b85c00;
+    --warn-light: #fef0e3;
+    --text: #1e1c18;
+    --text2: #5a5750;
+    --text3: #9a9690;
+    --red: #c0392b;
+    --green: #2d7a4f;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+  
+  /* Header */
+  .header { background: var(--accent); color: white; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .header-left h1 { font-size: 16px; font-weight: 600; }
+  .header-left p { font-size: 12px; opacity: 0.75; margin-top: 2px; }
+  .header-right { text-align: right; font-size: 12px; opacity: 0.8; }
+  .header-right strong { display: block; font-size: 13px; }
+
+  /* Nav tabs */
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; gap: 0; position: sticky; top: 61px; z-index: 99; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { flex-shrink: 0; padding: 10px 14px; font-size: 12px; font-weight: 500; border: none; background: none; cursor: pointer; color: var(--text2); border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-light); }
+  .nav-btn:hover:not(.active) { background: var(--bg); }
+
+  /* Progress bar */
+  .progress-wrap { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; align-items: center; gap: 10px; }
+  .progress-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent2); border-radius: 2px; transition: width 0.4s; }
+  .progress-label { font-size: 11px; color: var(--text3); white-space: nowrap; }
+
+  /* Sections */
+  .section { display: none; padding: 16px 16px 80px; max-width: 800px; margin: 0 auto; }
+  .section.active { display: block; }
+  
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow); }
+  .card-header { background: var(--accent); color: white; padding: 10px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-header .badge { background: rgba(255,255,255,0.2); font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; }
+  .card-subheader { background: var(--accent-light); color: var(--accent); padding: 7px 14px; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--border); }
+  .card-body { padding: 14px; }
+
+  /* Form fields */
+  .field-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .field { flex: 1; min-width: 140px; }
+  .field.full { flex: 100%; }
+  .field.half { flex: 1; min-width: 45%; }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  input[type=text], input[type=date], input[type=time], input[type=number], input[type=tel], select, textarea {
+    width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; color: var(--text); background: white; font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(26,74,107,0.12); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  /* Checkboxes / radios */
+  .check-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .check-item { display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; transition: all 0.15s; user-select: none; }
+  .check-item:hover { border-color: var(--accent); background: var(--accent-light); }
+  .check-item input { accent-color: var(--accent); }
+  .check-item.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); font-weight: 500; }
+
+  /* Estado table */
+  .estado-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .estado-table th { background: var(--bg); padding: 6px 8px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text2); border: 1px solid var(--border); text-align: center; }
+  .estado-table th.label-col { text-align: left; width: 38%; }
+  .estado-table td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; }
+  .estado-table td.label { text-align: left; font-size: 12px; color: var(--text); font-weight: 500; padding-left: 8px; }
+  .estado-table td.notas { text-align: left; }
+  .estado-table tr:nth-child(even) { background: #fafaf8; }
+  .estado-table input[type=text] { padding: 4px 6px; font-size: 11px; border-radius: 4px; }
+  .estado-table select { padding: 4px 6px; font-size: 11px; border-radius: 4px; }
+  .radio-group-horiz { display: flex; gap: 4px; justify-content: center; }
+  .radio-group-horiz label { margin: 0; text-transform: none; font-size: 11px; font-weight: 400; color: var(--text); display: flex; align-items: center; gap: 3px; cursor: pointer; }
+  .radio-group-horiz input { accent-color: var(--accent2); margin: 0; }
+
+  /* SI/NO inline */
+  .sino-group { display: flex; gap: 6px; }
+  .sino-btn { padding: 4px 12px; border: 1px solid var(--border); border-radius: 5px; font-size: 12px; cursor: pointer; background: white; color: var(--text2); transition: all 0.15s; font-weight: 500; }
+  .sino-btn.si.active { background: var(--accent2-light); border-color: var(--accent2); color: var(--accent2); }
+  .sino-btn.no.active { background: #fdecea; border-color: var(--red); color: var(--red); }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+  /* Section title */
+  .sec-title { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--accent-light); }
+
+  /* Notes area */
+  .notes-area { background: #fffef0; border: 1px solid #e8e0a0; border-radius: 6px; padding: 10px; margin-top: 8px; }
+  .notes-area label { color: #7a6800; }
+
+  /* Bottom actions */
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px; display: flex; gap: 8px; justify-content: space-between; z-index: 100; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); }
+  .btn { padding: 9px 18px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #15395a; }
+  .btn-secondary { background: var(--bg); color: var(--text2); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-success { background: var(--accent2); color: white; }
+  .btn-success:hover { background: #245f3d; }
+  .btn-print { background: var(--warn-light); color: var(--warn); border: 1px solid #f0c080; }
+
+  /* Concentric circle toggle */
+  .dep-circle { width: 32px; height: 32px; cursor: pointer; display: block; margin: 0 auto; overflow: visible; }
+
+  /* Print */
+  @media print {
+    .nav, .bottom-bar, .progress-wrap, .header { display: none !important; }
+    .section { display: block !important; padding: 0; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+  @media (max-width: 480px) {
+    .field { min-width: 100%; }
+    .estado-table { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left" style="display:flex;align-items:center;gap:14px">
+    <img src="data:image/jpeg;base64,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" alt="THC" style="height:52px;width:auto;border-radius:5px;flex-shrink:0">
+    <div>
+      <h1>Reporte de Inspección de Vivienda</h1>
+      <p>Formulario de inspección técnica residencial</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <strong>Total Home Chile SPA</strong>
+    <span>+56 9 9129 7505</span>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="goSection(0)">📋 Datos</button>
+  <button class="nav-btn" onclick="goSection(1)">🏚 Exteriores</button>
+  <button class="nav-btn" onclick="goSection(2)">🏠 Interiores</button>
+  <button class="nav-btn" onclick="goSection(3)">⚡ Electricidad</button>
+  <button class="nav-btn" onclick="goSection(4)">💧 Agua</button>
+  <button class="nav-btn" onclick="goSection(5)">🔥 Gas</button>
+  <button class="nav-btn" onclick="goSection(6)">📝 Resumen</button>
+  <button class="nav-btn" onclick="goSection(7)">📊 Estadísticas</button>
+</nav>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <span class="progress-label" id="progressLabel">0 / 7 secciones</span>
+</div>
+
+<!-- ===== 0. DATOS GENERALES ===== -->
+<div class="section active" id="sec0">
+  <div class="card">
+    <div class="card-header">📋 Datos de la Inspección <span class="badge">Orden de Servicio</span></div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field full"><label>Dirección a inspeccionar</label><input type="text" id="direccion"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Comuna</label><input type="text" id="comuna"></div>
+        <div class="field"><label>Ciudad</label><input type="text" id="ciudad"></div>
+        <div class="field"><label>Región</label><input type="text" id="region"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Orientación norte-sur</label><input type="text" id="orientacion"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">👤 Cliente y Corredor</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Nombre del cliente</label><input type="text" id="cliente"></div>
+        <div class="field"><label>Teléfono / Celular</label><input type="tel" id="tel_cliente"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Corredor de propiedad</label><input type="text" id="corredor"></div>
+        <div class="field"><label>Empresa de corretaje</label><input type="text" id="empresa"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Teléfono corredor</label><input type="tel" id="tel_corredor"></div>
+        <div class="field"><label>Celular corredor</label><input type="tel" id="cel_corredor"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">📅 Fechas y Tipo</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Fecha de la inspección</label><input type="date" id="fecha"></div>
+        <div class="field"><label>Hora</label><input type="time" id="hora"></div>
+        <div class="field"><label>Inspector</label><input type="text" id="inspector"></div>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Tipo de Residencia</div>
+      <div class="check-group" id="tipoResidencia">
+        <label class="check-item"><input type="radio" name="tipo_res" value="Casa aislada"> Casa aislada</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Pareada"> Pareada</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Prefabricada"> Prefabricada</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Departamento/piso"> Departamento / piso</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Condominio"> Condominio</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Cité"> Cité</label>
+        <label class="check-item"><input type="radio" name="tipo_res" value="Otra"> Otra</label>
+      </div>
+      <div class="field-row" style="margin-top:10px">
+        <div class="field"><label>N° pisos (si es casa)</label><input type="number" id="n_pisos" min="1" max="10" placeholder="1"></div>
+        <div class="field"><label>Notas tipo residencia</label><input type="text" id="notas_tipo"></div>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Servicios Conectados</div>
+      <div class="field-row">
+        <div class="field"><label>Agua</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'agua','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'agua','NO')">NO</button></div><input type="hidden" id="agua"></div>
+        <div class="field"><label>Gas</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'gas_serv','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'gas_serv','NO')">NO</button></div><input type="hidden" id="gas_serv"></div>
+        <div class="field"><label>Electricidad</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'elec_serv','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'elec_serv','NO')">NO</button></div><input type="hidden" id="elec_serv"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 1. EXTERIORES ===== -->
+<div class="section" id="sec1">
+  <div class="card">
+    <div class="card-header">🏚 001-01 Techo</div>
+    <div class="card-body">
+      <div class="sec-title">Tipo de Techo</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="techo_tipo" value="Plano"> Plano</label>
+        <label class="check-item"><input type="checkbox" name="techo_tipo" value="Un agua"> Un agua</label>
+        <label class="check-item"><input type="checkbox" name="techo_tipo" value="Dos aguas"> Dos aguas</label>
+        <label class="check-item"><input type="checkbox" name="techo_tipo" value="Mansarda"> Mansarda</label>
+        <label class="check-item"><input type="checkbox" name="techo_tipo" value="Múltiples pendientes"> Múltiples pendientes</label>
+      </div>
+      <div class="sec-title">Composición</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Rollo asfáltica"> Rollo asfáltica</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Palmetas asfálticas"> Palmetas asfálticas</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Metálico"> Metálico</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Loza"> Loza</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Madera"> Madera</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Fibro-cemento"> Fibro-cemento</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Plástico"> Plástico</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Tejas cemento"> Tejas cemento</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Tejas arcilla"> Tejas arcilla</label>
+        <label class="check-item"><input type="checkbox" name="techo_comp" value="Fibras vegetales"> Fibras vegetales</label>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Caballetes / comp.</label><input type="text" id="caballetes"></div>
+        <div class="field"><label>Valles / comp.</label><input type="text" id="valles"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">💨 001-02 Intercambios de Aire</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Item</th><th>Estado / Nota</th></tr></thead>
+        <tbody id="tbAire"></tbody>
+      </table>
+      <div class="notes-area" style="margin-top:10px"><label>001-01 al 05 Notas y estado:</label><textarea id="notas_001_01_05" rows="4"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🧱 001-03/04/05 Paredes, Revestimientos y Ventanas</div>
+    <div class="card-body">
+      <div class="sec-title">Paredes</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="paredes" value="Hormigón"> Hormigón</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Albañilería reforzada"> Albañilería reforzada</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Metálica"> Metálica</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Carpintería"> Carpintería</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Carpintería metálica"> Carpintería metálica</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Sistema prefabricado"> Sistema prefabricado</label>
+        <label class="check-item"><input type="checkbox" name="paredes" value="Adobe"> Adobe</label>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Cortafuego</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'cortafuego','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'cortafuego','NO')">NO</button><button class="sino-btn" onclick="setSino(this,'cortafuego','NC')" style="color:var(--text2)">N/C</button></div><input type="hidden" id="cortafuego"></div>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Revestimientos</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Estuco lizo"> Estuco lizo</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Ladrillo"> Ladrillo</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Madera"> Madera</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="PVC"> PVC</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Metálico"> Metálico</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Rollizo"> Rollizo</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Estuco texturizado"> Estuco texturizado</label>
+        <label class="check-item"><input type="checkbox" name="revestimiento" value="Fibrocemento"> Fibrocemento</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Ventanas</div>
+      <div class="field-row">
+        <div class="field"><label>Existentes n°</label><input type="number" id="vent_n" min="0"></div>
+        <div class="field"><label>Panel simple n°</label><input type="number" id="vent_simple" min="0"></div>
+        <div class="field"><label>Panel doble n°</label><input type="number" id="vent_doble" min="0"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Perfiles: Metálicas (fierro/aluminio)</label>
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" name="vent_perf" value="Fierro"> Fierro</label>
+            <label class="check-item"><input type="checkbox" name="vent_perf" value="Aluminio"> Aluminio</label>
+            <label class="check-item"><input type="checkbox" name="vent_perf" value="Plástico"> Plástico</label>
+            <label class="check-item"><input type="checkbox" name="vent_perf" value="Madera"> Madera</label>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Vidrio tipo</label>
+          <div class="check-group">
+            <label class="check-item"><input type="checkbox" name="vidrio" value="Vidrio"> Vidrio</label>
+            <label class="check-item"><input type="checkbox" name="vidrio" value="Bloque"> Bloque</label>
+            <label class="check-item"><input type="checkbox" name="vidrio" value="Plástico"> Plástico</label>
+          </div>
+        </div>
+        <div class="field"><label>Quebradas n°</label><input type="number" id="vent_quebradas" min="0"></div>
+        <div class="field"><label>Trizadas n°</label><input type="number" id="vent_trizadas" min="0"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Puertas vidrio corredera n°</label><input type="number" id="puertas_vidrio_n" min="0"></div>
+        <div class="field"><label>Operativas</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'pv_operativas','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'pv_operativas','NO')">NO</button></div><input type="hidden" id="pv_operativas"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🚪 001-06/07/08 Puertas, Cortinas y Protecciones</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Puertas sólidas n°</label><input type="number" id="puertas_solidas" min="0"></div>
+        <div class="field"><label>Puertas laminares n°</label><input type="number" id="puertas_laminares" min="0"></div>
+      </div>
+      <div class="sec-title">Material puertas</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="mat_puertas" value="Madera"> Madera</label>
+        <label class="check-item"><input type="checkbox" name="mat_puertas" value="Vidrio"> Vidrio</label>
+        <label class="check-item"><input type="checkbox" name="mat_puertas" value="Metálica"> Metálica</label>
+        <label class="check-item"><input type="checkbox" name="mat_puertas" value="Plástica"> Plástica</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Protecciones</div>
+      <div class="field-row">
+        <div class="field"><label>¿Tiene protecciones?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'protecciones','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'protecciones','NO')">NO</button></div><input type="hidden" id="protecciones"></div>
+        <div class="field"><label>N° de protecciones</label><input type="number" id="prot_n" min="0"></div>
+      </div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="tipo_prot" value="Barra"> Barra</label>
+        <label class="check-item"><input type="checkbox" name="tipo_prot" value="Perfil"> Perfil</label>
+        <label class="check-item"><input type="checkbox" name="tipo_prot" value="Plancha"> Plancha</label>
+      </div>
+      <div class="sec-title">Sistema de alarma</div>
+      <div class="check-group">
+        <label class="check-item"><input type="radio" name="alarma" value="Desconectada"> Desconectada</label>
+        <label class="check-item"><input type="radio" name="alarma" value="Conectada a servicio"> Conectada a servicio (ADT, VTR, etc.)</label>
+        <label class="check-item"><input type="radio" name="alarma" value="Sin alarma"> Sin alarma</label>
+      </div>
+      <div class="notes-area" style="margin-top:10px"><label>001-06 al 09 Notas y estado:</label><textarea id="notas_001_06_09" rows="4"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🏗 001-09 Dependencias Exteriores</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead>
+          <tr>
+            <th class="label-col">Dependencia</th>
+            <th>Pisos</th><th>Pilares</th><th>Techos</th><th>Cielos</th>
+            <th>Paredes</th><th>Puertas</th><th>Ventanas</th><th>Electr.</th>
+          </tr>
+        </thead>
+        <tbody id="tbDependencias"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. INTERIORES ===== -->
+<div class="section" id="sec2">
+  <div class="card">
+    <div class="card-header">🔲 002-01 Entretecho</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Acceso</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'acc_entretecho','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'acc_entretecho','NO')">NO</button></div><input type="hidden" id="acc_entretecho"></div>
+        <div class="field"><label>Tipo acceso</label><input type="text" id="tipo_acc" placeholder="int. o ext."></div>
+      </div>
+      <div class="sec-title" style="margin-top:8px">Estructura</div>
+      <div class="check-group" style="margin-bottom:8px">
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Cercha madera"> Cercha madera</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Envigado acero"> Envigado acero</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Cercha metálica"> Cercha metálica</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Envigado madera"> Envigado madera</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Placa de madera"> Placa de madera</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Entablado"> Entablado</label>
+        <label class="check-item"><input type="checkbox" name="struct_entretecho" value="Yeso-cartón"> Yeso-cartón</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title" style="color:var(--accent)">002-02 Aislación entretecho</div>
+      <div class="field-row">
+        <div class="field"><label>¿Tiene aislación?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'aislacion','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'aislacion','NO')">NO</button></div><input type="hidden" id="aislacion"></div>
+        <div class="field"><label>Pulgadas</label><input type="number" id="aislacion_plgs" min="0" step="0.5"></div>
+      </div>
+      <div class="check-group" style="margin-bottom:8px">
+        <label class="check-item"><input type="checkbox" name="tipo_aislacion" value="FV en rollo"> FV en rollo</label>
+        <label class="check-item"><input type="checkbox" name="tipo_aislacion" value="FV en pelets"> FV en pelets</label>
+        <label class="check-item"><input type="checkbox" name="tipo_aislacion" value="Poliestireno plancha"> Poliestireno plancha</label>
+        <label class="check-item"><input type="checkbox" name="tipo_aislacion" value="Poliestireno bolas"> Poliestireno bolas</label>
+        <label class="check-item" id="ais_otro_label"><input type="checkbox" name="tipo_aislacion" value="Otro" onchange="toggleAisOtro(this)"> Otro</label>
+        <input type="text" id="ais_otro_texto" placeholder="Especificar..." style="display:none; width:140px; padding:5px 8px; font-size:12px; border:1px solid var(--border); border-radius:6px;">
+      </div>
+      <hr class="divider">
+      <div class="sec-title">002-03 Bodegaje en entretecho</div>
+      <div class="field-row">
+        <div class="field"><label>¿Bodegaje?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'bodegaje','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'bodegaje','NO')">NO</button></div><input type="hidden" id="bodegaje"></div>
+        <div class="field"><label>¿Aplasta aislación?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'aplasta_ais','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'aplasta_ais','NO')">NO</button></div><input type="hidden" id="aplasta_ais"></div>
+        <div class="field"><label>¿Iluminación?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'ilum_entretecho','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'ilum_entretecho','NO')">NO</button></div><input type="hidden" id="ilum_entretecho"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🏠 002-04 al 07 Cielos, Paredes y Pisos</div>
+    <div class="card-body">
+      <div class="sec-title">004 Cielos</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="cielos" value="Entablado"> Entablado</label>
+        <label class="check-item"><input type="checkbox" name="cielos" value="Yeso cartón"> Yeso cartón</label>
+        <label class="check-item"><input type="checkbox" name="cielos" value="Fibrocemento"> Fibrocemento</label>
+        <label class="check-item"><input type="checkbox" name="cielos" value="Placa de madera"> Placa de madera</label>
+        <label class="check-item"><input type="checkbox" name="cielos" value="Estuco"> Estuco</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">005 Paredes Interiores</div>
+      <div class="check-group" style="margin-bottom:6px">
+        <label class="check-item"><input type="checkbox" name="par_int" value="Tabiquería"> Tabiquería</label>
+        <label class="check-item"><input type="checkbox" name="par_int" value="Albañilería"> Albañilería</label>
+        <label class="check-item"><input type="checkbox" name="par_int" value="Otro"> Otro</label>
+      </div>
+      <div class="sec-title" style="margin-top:8px">Superficie paredes int.</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="sup_par_int" value="Entablado"> Entablado</label>
+        <label class="check-item"><input type="checkbox" name="sup_par_int" value="Yeso cartón"> Yeso cartón</label>
+        <label class="check-item"><input type="checkbox" name="sup_par_int" value="Fibrocemento"> Fibrocemento</label>
+        <label class="check-item"><input type="checkbox" name="sup_par_int" value="Placa de madera"> Placa de madera</label>
+        <label class="check-item"><input type="checkbox" name="sup_par_int" value="Estuco"> Estuco</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">007 Tratamientos superficiales</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="trat_sup" value="Pintura"> Pintura</label>
+        <label class="check-item"><input type="checkbox" name="trat_sup" value="Textura"> Textura</label>
+        <label class="check-item"><input type="checkbox" name="trat_sup" value="Empapelado"> Empapelado</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Pisos</div>
+      <div class="check-group" style="margin-bottom:6px">
+        <label class="check-item"><input type="checkbox" name="pisos_base" value="Sobre envigados"> Sobre envigados</label>
+        <label class="check-item"><input type="checkbox" name="pisos_base" value="Sobre loza"> Sobre loza</label>
+      </div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Cerámicos"> Cerámicos</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Entablados"> Entablados</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Parquet"> Parquet</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Vinílicos"> Vinílicos</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Flotantes"> Flotantes</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Albañilería"> Albañilería</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Baldosín"> Baldosín</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Flexit"> Flexit</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Alfombra bouclé"> Alfombra bouclé</label>
+        <label class="check-item"><input type="checkbox" name="pisos_mat" value="Alfombra pelo"> Alfombra pelo</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🚿 002-08 Baños</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Item</th><th style="width:60px">Estado</th><th>Notas</th></tr></thead>
+        <tbody id="tbBanos"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🍳 002-09 Cocinas</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Item</th><th style="width:60px">Estado</th><th>Notas</th></tr></thead>
+        <tbody id="tbCocinas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🛏 002-10 Habitaciones</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Item</th><th style="width:60px">Estado</th><th>Notas</th></tr></thead>
+        <tbody id="tbHabitaciones"></tbody>
+      </table>
+      <div class="notes-area" style="margin-top:10px"><label>002-01 al 10 Notas generales:</label><textarea id="notas_002" rows="5"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 3. ELECTRICIDAD ===== -->
+<div class="section" id="sec3">
+  <div class="card">
+    <div class="card-header">⚡ 003-01 Medidor y Servicio</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Servicio</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'elec_conectado','SI')">Conectado</button><button class="sino-btn no" onclick="setSino(this,'elec_conectado','NO')">Desconectado</button></div><input type="hidden" id="elec_conectado"></div>
+        <div class="field"><label>Voltaje</label><div class="check-group"><label class="check-item"><input type="radio" name="voltaje" value="220"> 220V</label><label class="check-item"><input type="radio" name="voltaje" value="220/380"> 220/380V</label></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Tipo servicio</label><div class="check-group"><label class="check-item"><input type="radio" name="tipo_elec" value="Aéreo"> Aéreo</label><label class="check-item"><input type="radio" name="tipo_elec" value="Subterráneo"> Subterráneo</label></div></div>
+        <div class="field"><label>Estado cableado</label><div class="check-group"><label class="check-item"><input type="checkbox" name="estado_cable" value="Canalizados"> Canalizados</label><label class="check-item"><input type="checkbox" name="estado_cable" value="Descubiertos"> Descubiertos</label><label class="check-item"><input type="checkbox" name="estado_cable" value="Sueltos"> Sueltos</label><label class="check-item"><input type="checkbox" name="estado_cable" value="Desconectados"> Desconectados</label></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Interruptor principal (amps)</label><input type="number" id="int_ppal" min="0"></div>
+        <div class="field"><label>Marcas de corte circuito</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'marcas_cc','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'marcas_cc','NO')">NO</button></div><input type="hidden" id="marcas_cc"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Registro tierra</label><div class="check-group"><label class="check-item"><input type="checkbox" name="registro_tierra" value="Pared"> Pared</label><label class="check-item"><input type="checkbox" name="registro_tierra" value="Suelo"> Suelo</label><label class="check-item"><input type="checkbox" name="registro_tierra" value="A cañería"> A cañería</label><label class="check-item"><input type="checkbox" name="registro_tierra" value="No visible"> No visible</label></div></div>
+      </div>
+      <div class="field-row"><div class="field full"><label>Notas medidor</label><textarea id="notas_medidor" rows="2"></textarea></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🔌 003-02 Tablero de fuerza y alumbrado (TDFA)</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Ubicación tablero</label><input type="text" id="ubicacion_tablero"></div>
+        <div class="field"><label>Marcas de cortos o daños</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'marcas_corte','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'marcas_corte','NO')">NO</button></div><input type="hidden" id="marcas_corte"></div>
+      </div>
+      <table class="estado-table" style="margin-top:8px">
+        <thead><tr><th class="label-col">Amperaje</th><th>Tablero Ppl.</th><th>Diferenciales</th><th>Tablero Secundario</th><th>Difl. Sub.</th><th>Sueltos</th><th>Dañados</th><th class="notas">Notas</th></tr></thead>
+        <tbody id="tbTablero"></tbody>
+      </table>
+      <div class="notes-area" style="margin-top:8px"><label>Notas tablero:</label><textarea id="notas_tablero" rows="2"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">💡 003-03 Instalaciones por Área</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead>
+          <tr><th class="label-col">Área</th><th colspan="2">Interruptores</th><th colspan="2">Lámparas</th><th colspan="2">Enchufes</th><th class="notas">Notas</th></tr>
+          <tr><th></th><th>Func.</th><th>No func.</th><th>Func.</th><th>No func.</th><th>Func.</th><th>No func.</th><th></th></tr>
+        </thead>
+        <tbody id="tbInstElec"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🔍 003-04 Estado General de Instalaciones</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Item</th><th style="width:60px">SI / NO</th><th style="width:55px">Func.</th><th style="width:65px">No func.</th><th style="width:60px">Dañado</th><th>Notas</th></tr></thead>
+        <tbody id="tbEstadoElec"></tbody>
+      </table>
+      <div class="notes-area" style="margin-top:10px"><label>003-01 al 04 Notas generales:</label><textarea id="notas_003" rows="4"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. AGUA ===== -->
+<div class="section" id="sec4">
+  <div class="card">
+    <div class="card-header">💧 004 Agua – Información General</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>¿Servicio interrumpido?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'agua_interrp','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'agua_interrp','NO')">NO</button></div><input type="hidden" id="agua_interrp"></div>
+        <div class="field"><label>Lectura medidor</label><input type="text" id="lect_medidor_agua"></div>
+        <div class="field"><label>Cubierta medidor</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'cub_medidor','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'cub_medidor','NO')">NO</button></div><input type="hidden" id="cub_medidor"></div>
+      </div>
+      <div class="sec-title" style="margin-top:8px">Tipo cañerías</div>
+      <div class="check-group">
+        <label class="check-item"><input type="checkbox" name="caneria" value="Cobre"> Cobre</label>
+        <label class="check-item"><input type="checkbox" name="caneria" value="Poliméricas"> Poliméricas</label>
+        <label class="check-item"><input type="checkbox" name="caneria" value="Galvanizada"> Galvanizada</label>
+        <label class="check-item"><input type="checkbox" name="caneria" value="Otra"> Otra</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🚰 004 Grifería y Llaves por Área</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Punto</th><th>SI</th><th>NO</th><th>Gotea</th><th>Daños</th><th>Ubicación</th><th>Func.</th><th>Tubería a la vista</th><th class="notas">Notas</th></tr></thead>
+        <tbody id="tbAgua"></tbody>
+      </table>
+      <div class="notes-area" style="margin-top:10px"><label>004 Notas:</label><textarea id="notas_004" rows="4"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. GAS ===== -->
+<div class="section" id="sec5">
+  <div class="card">
+    <div class="card-header">🔥 006 Gas – Información General</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>¿Servicio interrumpido?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'gas_interrp','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'gas_interrp','NO')">NO</button></div><input type="hidden" id="gas_interrp"></div>
+        <div class="field"><label>¿Tiene medidor?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'gas_medidor','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'gas_medidor','NO')">NO</button></div><input type="hidden" id="gas_medidor"></div>
+        <div class="field"><label>Lectura medidor</label><input type="text" id="lect_gas"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Ubicación</label><input type="text" id="ubic_gas"></div>
+        <div class="field"><label>Cubierta medidor</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'cub_gas','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'cub_gas','NO')">NO</button></div><input type="hidden" id="cub_gas"></div>
+        <div class="field"><label>Daño cubierta</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'dano_cub_gas','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'dano_cub_gas','NO')">NO</button></div><input type="hidden" id="dano_cub_gas"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Tipo gas</label><div class="check-group"><label class="check-item"><input type="radio" name="tipo_gas" value="Natural"> Natural</label><label class="check-item"><input type="radio" name="tipo_gas" value="Licuado"> Licuado</label><label class="check-item"><input type="radio" name="tipo_gas" value="Licuado cañería"> Licuado cañería</label></div></div>
+        <div class="field"><label>Instalaciones expuestas</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'gas_expuesto','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'gas_expuesto','NO')">NO</button></div><input type="hidden" id="gas_expuesto"></div>
+      </div>
+      <div class="field-row"><div class="field full"><label>Comentario instalaciones</label><input type="text" id="gas_comentario"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🔥 006-01 Calefont</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>¿Tiene calefont?</label><div class="sino-group"><button class="sino-btn si" onclick="setSino(this,'tiene_calefont','SI')">SI</button><button class="sino-btn no" onclick="setSino(this,'tiene_calefont','NO')">NO</button></div><input type="hidden" id="tiene_calefont"></div>
+        <div class="field"><label>Cantidad</label><input type="number" id="calefont_n" min="0"></div>
+        <div class="field"><label>Marca</label><input type="text" id="calefont_marca"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Capacidad (ltrs)</label><input type="number" id="calefont_cap" min="0"></div>
+        <div class="field"><label>Dist. cielo (cms)</label><input type="number" id="calefont_cielo" min="0"></div>
+        <div class="field"><label>Mon. CO (PPM)</label><input type="number" id="calefont_co" min="0"></div>
+      </div>
+      <table class="estado-table" style="margin-top:8px">
+        <thead><tr><th class="label-col">Componente</th><th>Daños</th><th>Óxido</th><th>Goteras</th><th>Fugas gas</th><th class="notas">Notas</th></tr></thead>
+        <tbody id="tbCalefont"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">🌡 006-02 Sistema de Calefacción</div>
+    <div class="card-body">
+      <div class="sec-title">Tipo de sistema</div>
+      <div class="check-group" style="margin-bottom:10px">
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Aire forzado"> Aire forzado</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Agua por radiador"> Agua por radiador</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Piso radiante agua"> Piso radiante agua</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Piso radiante eléctrico"> Piso radiante eléctrico</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Radiador eléctrico"> Radiador eléctrico</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Calentador solar"> Calentador solar</label>
+        <label class="check-item"><input type="checkbox" name="sist_calef" value="Termo"> Termo</label>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">02-2 Termo</div>
+      <div class="field-row">
+        <div class="field"><label>Ubicación</label><input type="text" id="termo_ubic"></div>
+        <div class="field"><label>Marca</label><input type="text" id="termo_marca"></div>
+        <div class="field"><label>Tipo</label><div class="check-group"><label class="check-item"><input type="radio" name="termo_tipo" value="Gas"> Gas</label><label class="check-item"><input type="radio" name="termo_tipo" value="Eléctrico"> Eléctrico</label></div></div>
+      </div>
+      <div class="check-group" style="margin-bottom:8px">
+        <label class="check-item"><input type="checkbox" name="termo_estado" value="Óxido"> Óxido</label>
+        <label class="check-item"><input type="checkbox" name="termo_estado" value="Polvo"> Polvo</label>
+        <label class="check-item"><input type="checkbox" name="termo_estado" value="Fugas de gas"> Fugas de gas</label>
+        <label class="check-item"><input type="checkbox" name="termo_estado" value="Goteras"> Goteras</label>
+        <label class="check-item"><input type="checkbox" name="termo_estado" value="Conecciones sueltas"> Conecciones sueltas</label>
+      </div>
+      <div class="field-row"><div class="field"><label>Mon. CO (PPM)</label><input type="number" id="termo_co" min="0"></div></div>
+      <div class="field-row"><div class="field full"><label>Notas termo</label><textarea id="notas_termo" rows="2"></textarea></div></div>
+      <div class="notes-area" style="margin-top:10px"><label>006-01 al 02 Notas generales:</label><textarea id="notas_006" rows="4"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 7. ESTADÍSTICAS ===== -->
+<div class="section" id="sec7">
+  <div class="card">
+    <div class="card-header">📊 Estadísticas de Inspecciones</div>
+    <div class="card-body">
+      <div id="statsContainer"><p style="color:var(--text3);font-size:13px;text-align:center;padding:20px">Cargando estadísticas...</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">☁️ Conexión a la Nube (Supabase)</div>
+    <div class="card-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Para sincronizar reportes entre dispositivos, ingresa tus credenciales de Supabase.</p>
+      <div class="field-row">
+        <div class="field full"><label>Supabase URL</label><input type="text" id="sb_url" placeholder="https://xxxx.supabase.co"></div>
+      </div>
+      <div class="field-row">
+        <div class="field full"><label>Supabase Anon Key</label><input type="text" id="sb_key" placeholder="eyJhbGci..."></div>
+      </div>
+      <button class="btn btn-primary" onclick="guardarCredencialesSupabase()" style="width:100%;margin-top:8px">Guardar y conectar</button>
+      <p style="font-size:11px;color:var(--text3);margin-top:8px;text-align:center">Crea tu cuenta gratis en supabase.com</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. RESUMEN ===== -->
+<div class="section" id="sec6">
+  <div class="card">
+    <div class="card-header">📝 Resumen de la Inspección</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Monto de la inspección ($)</label><input type="number" id="monto" min="0" step="1000"></div>
+        <div class="field"><label>Forma de pago</label><div class="check-group"><label class="check-item"><input type="radio" name="pago" value="Efectivo"> Efectivo</label><label class="check-item"><input type="radio" name="pago" value="Cheque"> Cheque</label><label class="check-item"><input type="radio" name="pago" value="Transferencia"> Transferencia</label></div></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>N° cheque</label><input type="text" id="cheque_n"></div>
+        <div class="field"><label>Banco</label><input type="text" id="banco"></div>
+      </div>
+      <hr class="divider">
+      <div class="sec-title">Resumen de Hallazgos y Recomendaciones</div>
+      <div class="field-row"><div class="field full"><label>Hallazgos principales</label><textarea id="hallazgos" rows="8" placeholder="Describa los principales problemas encontrados, referenciando el código de área (ej: 001-01 Tejas quebradas, se sugiere reemplazar...)"></textarea></div></div>
+      <div class="field-row"><div class="field full"><label>Recomendaciones urgentes</label><textarea id="recomendaciones_urgentes" rows="4" placeholder="Listado de reparaciones urgentes..."></textarea></div></div>
+      <div class="field-row"><div class="field full"><label>Recomendaciones de mantenimiento preventivo</label><textarea id="recomendaciones_mant" rows="4" placeholder="Mantenimientos sugeridos a mediano plazo..."></textarea></div></div>
+    </div>
+  </div>
+
+  <!-- FOTOS -->
+  <div class="card">
+    <div class="card-header">📷 Fotos con Notas</div>
+    <div class="card-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px">Agrega fotos y asocia cada una con una nota o código de área. Aparecerán en el resumen para el cliente.</p>
+      <div id="fotosContainer"></div>
+      <button class="btn btn-secondary" onclick="agregarFoto()" style="margin-top:8px;width:100%;font-size:13px">+ Agregar foto</button>
+    </div>
+  </div>
+
+  <!-- RESUMEN CLIENTE -->
+  <div class="card">
+    <div class="card-header">📄 Resumen para el Cliente</div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field"><label>Email del cliente</label><input type="email" id="email_cliente" placeholder="cliente@email.com"></div>
+        <div class="field"><label>WhatsApp cliente</label><input type="tel" id="tel_cliente_ws" placeholder="+56 9 XXXX XXXX"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <button class="btn btn-primary" onclick="verResumenCliente()" style="font-size:12px">👁 Ver resumen</button>
+        <button class="btn btn-success" onclick="exportarPDF()" style="font-size:12px">📄 Exportar PDF</button>
+        <button class="btn" onclick="enviarEmail()" style="font-size:12px;background:var(--warn-light);color:var(--warn);border:1px solid #f0c080">✉️ Enviar email</button>
+        <button class="btn" onclick="enviarWhatsApp()" style="font-size:12px;background:#e6f9ee;color:#128c3e;border:1px solid #a8dfbe">📱 Enviar WhatsApp</button>
+      </div>
+      <hr class="divider" style="margin-top:14px">
+      <button class="btn btn-success" onclick="guardarReporteCompleto()" style="width:100%;margin-top:4px">💾 Guardar reporte finalizado</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">✅ Estado de Secciones</div>
+    <div class="card-body">
+      <table class="estado-table">
+        <thead><tr><th class="label-col">Sección</th><th>Completada</th></tr></thead>
+        <tbody id="tbResumen"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar">
+  <button class="btn btn-secondary" onclick="navPrev()" id="btnPrev">← Anterior</button>
+  <div style="display:flex;gap:6px">
+    <button class="btn" onclick="guardarBorrador()" style="background:var(--accent2-light);color:var(--accent2);border:1px solid var(--accent2);font-size:12px">💾 Guardar</button>
+    <button class="btn btn-print" onclick="window.print()" style="font-size:12px">🖨 Imprimir</button>
+  </div>
+  <button class="btn btn-primary" onclick="navNext()" id="btnNext">Siguiente →</button>
+</div>
+
+<!-- Modal resumen cliente -->
+<div id="modalResumen" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;overflow-y:auto;padding:20px">
+  <div style="background:white;border-radius:12px;max-width:720px;margin:0 auto;padding:0;overflow:hidden">
+    <div style="background:var(--accent);color:white;padding:16px 20px;display:flex;justify-content:space-between;align-items:center">
+      <strong>Resumen para el Cliente</strong>
+      <button onclick="document.getElementById('modalResumen').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:14px">✕ Cerrar</button>
+    </div>
+    <div id="modalResumenBody" style="padding:20px"></div>
+    <div style="padding:16px 20px;border-top:1px solid #eee;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-success" onclick="exportarPDF()">📄 Guardar PDF</button>
+      <button class="btn" onclick="enviarEmail()" style="background:var(--warn-light);color:var(--warn);border:1px solid #f0c080">✉️ Enviar al cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e1c18;color:white;padding:10px 20px;border-radius:20px;font-size:13px;z-index:9999;white-space:nowrap"></div>
+
+<script>
+let currentSection = 0;
+const totalSections = 8;
+const sectionIds = ['sec0','sec1','sec2','sec3','sec4','sec5','sec6','sec7'];
+const sectionNames = ['Datos generales','Exteriores','Interiores','Electricidad','Agua','Gas/Calefacción','Resumen','Estadísticas'];
+const completed = new Array(totalSections).fill(false);
+
+// --- Build dynamic tables ---
+function radio2(name, val) {
+  return `<div class="radio-group-horiz"><label><input type="radio" name="${name}_si" value="si"> SI</label><label><input type="radio" name="${name}_si" value="no"> NO</label></div>`;
+}
+function stateRadios(name) {
+  return ['func','nofunc','falt','dano'].map(v =>
+    `<td><input type="radio" name="${name}_st" value="${v}" style="accent-color:var(--accent)"></td>`
+  ).join('');
+}
+function siNoRadios(name) {
+  return ['si','no'].map(v =>
+    `<td><input type="radio" name="${name}_sn" value="${v}" style="accent-color:var(--accent)"></td>`
+  ).join('');
+}
+function siNoFuncDano(name) {
+  return ['si','no','func','nofunc','falt','dano'].map(v =>
+    `<td><input type="radio" name="${name}_x" value="${v}" style="accent-color:var(--accent)"></td>`
+  ).join('');
+}
+function notaInput(id) {
+  return `<td class="notas"><input type="text" id="${id}_nota" placeholder="Nota..."></td>`;
+}
+
+// Aire items
+const aireItems = ['Ventilación entretecho','Respiración drenajes','Calefont','Chimeneas','Calefacción','Otros'];
+document.getElementById('tbAire').innerHTML = aireItems.map((item,i) =>
+  `<tr><td class="label">${item}</td><td><input type="text" id="aire_${i}" placeholder="Estado / nota..." style="min-width:160px"></td></tr>`
+).join('');
+
+// Dependencias – concentric circles (0=empty, 1=center green, 2=middle red, 3=outer gray)
+const depItems = ['Amplcs./instalaciones','Porche de entrada','Lavanderías','Tendederos','Estacionamientos','Patios','Terrazas','Balcones','Pasillos','Senderos','Escalinatas'];
+const depCols = ['pisos','pilares','techos','cielos','paredes','puertas','ventanas','electr'];
+
+function depCircleCell(id) {
+  return `<td style="text-align:center">
+    <svg class="dep-circle" id="${id}_svg" viewBox="0 0 32 32" onclick="cycleCircle('${id}')" data-state="0">
+      <!-- outer ring -->
+      <circle cx="16" cy="16" r="14" fill="none" stroke="#d8d5cc" stroke-width="1.5" id="${id}_c3"/>
+      <!-- middle ring -->
+      <circle cx="16" cy="16" r="9"  fill="none" stroke="#d8d5cc" stroke-width="1.5" id="${id}_c2"/>
+      <!-- inner dot -->
+      <circle cx="16" cy="16" r="4"  fill="#d8d5cc" id="${id}_c1"/>
+    </svg>
+  </td>`;
+}
+
+document.getElementById('tbDependencias').innerHTML = depItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>${depCols.map(c=>depCircleCell(`dep_${i}_${c}`)).join('')}</tr>`
+).join('');
+
+function cycleCircle(id) {
+  const svg = document.getElementById(`${id}_svg`);
+  const c1  = document.getElementById(`${id}_c1`);
+  const c2  = document.getElementById(`${id}_c2`);
+  const c3  = document.getElementById(`${id}_c3`);
+  let state = parseInt(svg.dataset.state);
+  state = (state + 1) % 4;
+  svg.dataset.state = state;
+
+  // reset all to empty
+  c1.setAttribute('fill', '#d8d5cc');
+  c2.setAttribute('fill', 'none');   c2.setAttribute('stroke', '#d8d5cc');
+  c3.setAttribute('fill', 'none');   c3.setAttribute('stroke', '#d8d5cc');
+
+  if (state === 1) {
+    // center green
+    c1.setAttribute('fill', '#2d7a4f');
+  } else if (state === 2) {
+    // middle ring red (center empty)
+    c1.setAttribute('fill', 'none');
+    c2.setAttribute('stroke', '#c0392b'); c2.setAttribute('fill', '#fdecea');
+  } else if (state === 3) {
+    // outer ring gray
+    c1.setAttribute('fill', 'none');
+    c2.setAttribute('stroke', '#d8d5cc');
+    c3.setAttribute('stroke', '#9a9690'); c3.setAttribute('fill', '#f0eee8');
+  }
+}
+
+// 4-state concentric circle: 0=empty, 1=green(center), 2=yellow(mid), 3=gray(outer), 4=red(all+outer fill)
+function stateCircleCell(id) {
+  return `<td style="text-align:center;width:52px">
+    <svg style="width:34px;height:34px;cursor:pointer;display:block;margin:0 auto;overflow:visible" id="${id}_svg" viewBox="0 0 34 34" onclick="cycleState4('${id}')" data-state="0">
+      <circle cx="17" cy="17" r="15" fill="none" stroke="#d8d5cc" stroke-width="1.5" id="${id}_c3"/>
+      <circle cx="17" cy="17" r="9.5" fill="none" stroke="#d8d5cc" stroke-width="1.5" id="${id}_c2"/>
+      <circle cx="17" cy="17" r="4.5" fill="#d8d5cc" id="${id}_c1"/>
+    </svg>
+  </td>`;
+}
+function stateNoteCell(id) {
+  return `<td style="padding:4px 6px"><input type="text" id="${id}_nota" placeholder="" style="width:100%;padding:4px 8px;font-size:12px;border:1px solid var(--border);border-radius:5px"></td>`;
+}
+function cycleState4(id) {
+  const svg = document.getElementById(`${id}_svg`);
+  const c1  = document.getElementById(`${id}_c1`);
+  const c2  = document.getElementById(`${id}_c2`);
+  const c3  = document.getElementById(`${id}_c3`);
+  let state = (parseInt(svg.dataset.state) + 1) % 5;
+  svg.dataset.state = state;
+  // reset
+  c1.setAttribute('fill','#d8d5cc');
+  c2.setAttribute('fill','none'); c2.setAttribute('stroke','#d8d5cc');
+  c3.setAttribute('fill','none'); c3.setAttribute('stroke','#d8d5cc');
+  if (state === 1) { // green center
+    c1.setAttribute('fill','#2d7a4f');
+  } else if (state === 2) { // yellow middle ring
+    c1.setAttribute('fill','none');
+    c2.setAttribute('fill','#fffbea'); c2.setAttribute('stroke','#d4a017');
+  } else if (state === 3) { // gray outer ring
+    c1.setAttribute('fill','none');
+    c3.setAttribute('fill','#f0eee8'); c3.setAttribute('stroke','#9a9690');
+  } else if (state === 4) { // red outer ring
+    c1.setAttribute('fill','none');
+    c3.setAttribute('fill','#fdecea'); c3.setAttribute('stroke','#c0392b');
+  }
+}
+
+// Baños
+const banoItems = ['Artefactos','Paredes','Cerámicos','Pisos','Cielos','Sellos y junturas','Ventanas y marcos','Junquillos y guardapolvos','Grifería','Sist. de ventilación'];
+document.getElementById('tbBanos').innerHTML = banoItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>${stateCircleCell('bano'+i)}${stateNoteCell('bano'+i)}</tr>`
+).join('');
+
+// Cocinas
+const cocinaItems = ['Cielos','Tragaluces','Paredes','Puertas','Ventanas','Pisos base/materiales','Cerámicos piso/pared','Junquillos y guardapolvos','Closet/Alacena','Artefactos','Cubiertas','Muebles murales','Muebles bases','Campana','Otros extractores','Refrigerador','Lavavajilla','Filtro de agua','Moledor de basura','Calefacción'];
+document.getElementById('tbCocinas').innerHTML = cocinaItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>${stateCircleCell('coc'+i)}${stateNoteCell('coc'+i)}</tr>`
+).join('');
+
+// Habitaciones
+const habItems = ['Cielos','Tragaluces','Paredes','Puertas','Ventanas','Pisos base/materiales','Cerámicos piso/pared','Junquillos y guardapolvos','Closet','Artefactos','Calefacción'];
+document.getElementById('tbHabitaciones').innerHTML = habItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>${stateCircleCell('hab'+i)}${stateNoteCell('hab'+i)}</tr>`
+).join('');
+
+// Tablero
+const tableroAmps = ['10amp','16amp','20amp','25amp','30amp','35amp','40amp'];
+document.getElementById('tbTablero').innerHTML = tableroAmps.map((amp,i) =>
+  `<tr><td class="label">${amp}</td>
+    <td><input type="number" id="tb_${i}_ppal" style="width:45px;font-size:11px" min="0"></td>
+    <td><input type="number" id="tb_${i}_difl" style="width:45px;font-size:11px" min="0"></td>
+    <td><input type="number" id="tb_${i}_sub" style="width:45px;font-size:11px" min="0"></td>
+    <td><input type="number" id="tb_${i}_dsub" style="width:45px;font-size:11px" min="0"></td>
+    <td><input type="radio" name="tb${i}_suelto" value="si" style="accent-color:var(--accent)"></td>
+    <td><input type="radio" name="tb${i}_danado" value="si" style="accent-color:var(--accent)"></td>
+    ${notaInput('tb'+i)}</tr>`
+).join('');
+
+// Instalaciones eléctricas
+const instAreas = ['Cocina','Baño','Habitaciones','Lavandería','Patios','Otras'];
+document.getElementById('tbInstElec').innerHTML = instAreas.map((area,i) =>
+  `<tr><td class="label">${area}</td>
+    <td><input type="number" id="ie_${i}_if" style="width:40px;font-size:11px" min="0"></td>
+    <td><input type="number" id="ie_${i}_inof" style="width:40px;font-size:11px" min="0"></td>
+    <td><input type="number" id="ie_${i}_lf" style="width:40px;font-size:11px" min="0"></td>
+    <td><input type="number" id="ie_${i}_lnof" style="width:40px;font-size:11px" min="0"></td>
+    <td><input type="number" id="ie_${i}_ef" style="width:40px;font-size:11px" min="0"></td>
+    <td><input type="number" id="ie_${i}_enof" style="width:40px;font-size:11px" min="0"></td>
+    ${notaInput('ie'+i)}</tr>`
+).join('');
+
+// Estado general electricidad — SI/NO como 2 círculos concéntricos, resto radios
+function siNoCircleCell(id) {
+  return `<td style="text-align:center;width:60px">
+    <svg style="width:32px;height:32px;cursor:pointer;display:block;margin:0 auto;overflow:visible" id="${id}_svg" viewBox="0 0 32 32" onclick="cycleSiNo('${id}')" data-state="0">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="#d8d5cc" stroke-width="1.5" id="${id}_cout"/>
+      <circle cx="16" cy="16" r="5"  fill="#d8d5cc" id="${id}_cin"/>
+    </svg>
+  </td>`;
+}
+function cycleSiNo(id) {
+  const svg  = document.getElementById(`${id}_svg`);
+  const cin  = document.getElementById(`${id}_cin`);
+  const cout = document.getElementById(`${id}_cout`);
+  let state = (parseInt(svg.dataset.state) + 1) % 3;
+  svg.dataset.state = state;
+  cin.setAttribute('fill','#d8d5cc');
+  cout.setAttribute('fill','none'); cout.setAttribute('stroke','#d8d5cc');
+  if (state === 1) { // SI — center green
+    cin.setAttribute('fill','#2d7a4f');
+  } else if (state === 2) { // NO — outer ring red
+    cin.setAttribute('fill','none');
+    cout.setAttribute('fill','#fdecea'); cout.setAttribute('stroke','#c0392b');
+  }
+}
+
+const estadoElecItems = ['Enchufes probados','Sistema a tierra','Enchufes muertos','Enchufes sin tierra','Fase/neutro invertidos','Enchufes dañados','Enchufes sueltos','Enchufes pintados','Cubiertas perdidas','Cables desnudos','Interruptores dañados','Interruptores sueltos','Interruptores muertos','Falta de ampolletas','Canalizaciones expuestas','Canalizaciones interiores','Aislación antigua','Aislación plást. nueva','Se usó alambre','Se usó cable (trenzado)'];
+document.getElementById('tbEstadoElec').innerHTML = estadoElecItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>
+    ${siNoCircleCell('ee'+i)}
+    <td><input type="radio" name="ee${i}_func" value="func" style="accent-color:var(--accent2)"></td>
+    <td><input type="radio" name="ee${i}_func" value="nofunc" style="accent-color:var(--red)"></td>
+    <td><input type="radio" name="ee${i}_func" value="dano" style="accent-color:var(--warn)"></td>
+    ${stateNoteCell('ee'+i)}</tr>`
+).join('');
+
+// Agua
+const aguaItems = ['Llave de paso ppal.','Llaves de jardín','Sist. automático','Sist. semi/automático','Cocina grifería','Tuberías flex/rígidas cocina','Llave de paso cocina','Baño suite grifería','Tuberías flex/rígidas suite','Llave paso lavamanos suite','Tina/recep suite grifería','Llave paso WC suite','Baño principal grifería','Tuberías flex/rígidas baño ppal.','Llave paso lavamanos ppal.','Llave paso WC ppal.','Baño servicio grifería','Tuberías flex/rígidas serv.','Llave paso baño serv.','Llave paso WC serv.','Tina/recep serv. grifería','Grifería otro baño','Llave de paso otro','Tuberías otro baño','Llave paso WC otro','Lavandería grifería','Llave de paso lavand.','Tuberías flex/rígidas lavand.'];
+document.getElementById('tbAgua').innerHTML = aguaItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>
+    ${['si','no'].map(v=>`<td><input type="radio" name="agua${i}_sn" value="${v}" style="accent-color:var(--accent)"></td>`).join('')}
+    ${['gota','dano'].map(v=>`<td><input type="radio" name="agua${i}_${v}" value="si" style="accent-color:var(--accent)"></td>`).join('')}
+    <td><input type="text" id="agua_${i}_ubic" style="width:60px;font-size:11px" placeholder="—"></td>
+    <td><input type="radio" name="agua${i}_func" value="si" style="accent-color:var(--accent)"></td>
+    <td><input type="radio" name="agua${i}_vista" value="si" style="accent-color:var(--accent)"></td>
+    ${notaInput('agua'+i)}</tr>`
+).join('');
+
+// Calefont
+const calefontItems = ['Tapa','Salida','Aire fresco','Con. agua entrada','Con. agua salida','Conecc. gas','Intercamb. calor','Otros'];
+document.getElementById('tbCalefont').innerHTML = calefontItems.map((item,i) =>
+  `<tr><td class="label">${item}</td>
+    ${['dano','oxido','gotera','fuga'].map(v=>`<td><input type="radio" name="cf${i}_${v}" value="si" style="accent-color:var(--accent)"></td>`).join('')}
+    ${notaInput('cf'+i)}</tr>`
+).join('');
+
+// Resumen table
+document.getElementById('tbResumen').innerHTML = sectionNames.map((name,i) =>
+  `<tr><td class="label">${name}</td><td style="text-align:center"><span id="res_sec_${i}" style="font-size:18px">○</span></td></tr>`
+).join('');
+
+// --- Navigation ---
+function goSection(idx) {
+  document.getElementById(sectionIds[currentSection]).classList.remove('active');
+  document.querySelectorAll('.nav-btn')[currentSection].classList.remove('active');
+  currentSection = idx;
+  document.getElementById(sectionIds[currentSection]).classList.add('active');
+  document.querySelectorAll('.nav-btn')[currentSection].classList.add('active');
+  updateNav();
+  updateProgress();
+  window.scrollTo(0,0);
+  if (idx === 7) cargarEstadisticas();
+}
+
+function guardarCredencialesSupabase() {
+  const url = document.getElementById('sb_url')?.value.trim();
+  const key = document.getElementById('sb_key')?.value.trim();
+  if (!url || !key) { showToast('Ingresa URL y Key'); return; }
+  localStorage.setItem('thc_sb_url', url);
+  localStorage.setItem('thc_sb_key', key);
+  showToast('✅ Credenciales guardadas — recarga la app');
+}
+
+// Load saved Supabase credentials
+window.addEventListener('DOMContentLoaded', () => {
+  const savedUrl = localStorage.getItem('thc_sb_url');
+  const savedKey = localStorage.getItem('thc_sb_key');
+  if (savedUrl && document.getElementById('sb_url')) document.getElementById('sb_url').value = savedUrl;
+  if (savedKey && document.getElementById('sb_key')) document.getElementById('sb_key').value = savedKey;
+});
+function navNext() { if(currentSection < totalSections-1) { completed[currentSection]=true; goSection(currentSection+1); } }
+function navPrev() { if(currentSection > 0) goSection(currentSection-1); }
+function updateNav() {
+  document.getElementById('btnPrev').style.visibility = currentSection===0 ? 'hidden' : 'visible';
+  document.getElementById('btnNext').textContent = currentSection===totalSections-1 ? '✓ Finalizar' : 'Siguiente →';
+}
+function updateProgress() {
+  const done = completed.filter(Boolean).length;
+  document.getElementById('progressFill').style.width = (done/totalSections*100)+'%';
+  document.getElementById('progressLabel').textContent = done+' / '+totalSections+' secciones completadas';
+  for(let i=0;i<totalSections;i++) {
+    const el = document.getElementById('res_sec_'+i);
+    if(el) el.textContent = completed[i] ? '✅' : '○';
+  }
+}
+
+// --- SI/NO toggle ---
+function setSino(btn, fieldId, value) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.sino-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const hiddenInput = document.getElementById(fieldId);
+  if(hiddenInput) hiddenInput.value = value;
+}
+
+// Style check-items on change
+document.addEventListener('change', e => {
+  if(e.target.closest('.check-item')) {
+    const item = e.target.closest('.check-item');
+    if(e.target.type === 'checkbox') item.classList.toggle('selected', e.target.checked);
+    if(e.target.type === 'radio') {
+      const name = e.target.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(inp => {
+        inp.closest('.check-item')?.classList.toggle('selected', inp.checked);
+      });
+    }
+  }
+});
+
+function toggleAisOtro(cb) {
+  const txt = document.getElementById('ais_otro_texto');
+  txt.style.display = cb.checked ? 'inline-block' : 'none';
+  if (!cb.checked) txt.value = '';
+}
+
+// ===== FOTOS =====
+let fotos = [];
+
+function agregarFoto() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.onchange = (e) => {
+    Array.from(e.target.files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const id = 'foto_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        fotos.push({ id, src: ev.target.result, nota: '', codigo: '' });
+        renderFotos();
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+  input.click();
+}
+
+function renderFotos() {
+  const container = document.getElementById('fotosContainer');
+  if (!container) return;
+  if (fotos.length === 0) { container.innerHTML = ''; return; }
+  container.innerHTML = fotos.map((f, i) => `
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg)">
+      <img src="${f.src}" style="width:80px;height:80px;object-fit:cover;border-radius:6px;flex-shrink:0">
+      <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+        <input type="text" placeholder="Código área (ej: 001-01)" value="${f.codigo}" oninput="fotos[${i}].codigo=this.value" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:5px">
+        <textarea placeholder="Descripción del hallazgo..." rows="2" oninput="fotos[${i}].nota=this.value" style="font-size:12px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;resize:none">${f.nota}</textarea>
+      </div>
+      <button onclick="eliminarFoto(${i})" style="background:none;border:none;color:var(--red);font-size:18px;cursor:pointer;flex-shrink:0;padding:2px">✕</button>
+    </div>
+  `).join('');
+}
+
+function eliminarFoto(i) {
+  fotos.splice(i, 1);
+  renderFotos();
+}
+
+// ===== GUARDAR / CARGAR BORRADOR =====
+function recopilarDatos() {
+  const data = {};
+  document.querySelectorAll('input[type=text],input[type=number],input[type=date],input[type=time],input[type=tel],input[type=email],input[type=hidden],textarea').forEach(el => {
+    if (el.id) data[el.id] = el.value;
+  });
+  document.querySelectorAll('input[type=checkbox]').forEach(el => {
+    if (el.name) data['cb_' + el.name + '_' + el.value] = el.checked;
+  });
+  document.querySelectorAll('input[type=radio]:checked').forEach(el => {
+    if (el.name) data['r_' + el.name] = el.value;
+  });
+  // circles state
+  document.querySelectorAll('svg[data-state]').forEach(svg => {
+    if (svg.id) data['svg_' + svg.id] = svg.dataset.state;
+  });
+  data['_fotos'] = fotos.map(f => ({ id: f.id, nota: f.nota, codigo: f.codigo, src: f.src }));
+  data['_completed'] = completed;
+  return data;
+}
+
+function guardarBorrador() {
+  try {
+    const data = recopilarDatos();
+    const key = 'thc_inspeccion_borrador';
+    // Use sessionStorage as fallback since localStorage may not be available
+    const json = JSON.stringify(data);
+    sessionStorage.setItem(key, json);
+    // Also trigger download as backup JSON
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'borrador_inspeccion_' + (document.getElementById('direccion')?.value || 'THC').replace(/\s+/g,'_') + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('✅ Borrador guardado');
+  } catch(e) { showToast('Error al guardar: ' + e.message); }
+}
+
+function cargarBorrador(jsonStr) {
+  try {
+    const data = JSON.parse(jsonStr);
+    Object.entries(data).forEach(([k, v]) => {
+      if (k === '_fotos') { fotos = v; renderFotos(); return; }
+      if (k === '_completed') { v.forEach((c,i) => { completed[i] = c; }); updateProgress(); return; }
+      if (k.startsWith('cb_')) {
+        const parts = k.slice(3).split('_');
+        const val = parts.pop(); const name = parts.join('_');
+        const el = document.querySelector(`input[type=checkbox][name="${name}"][value="${val}"]`);
+        if (el) { el.checked = v; el.closest('.check-item')?.classList.toggle('selected', v); }
+        return;
+      }
+      if (k.startsWith('r_')) {
+        const name = k.slice(2);
+        const el = document.querySelector(`input[type=radio][name="${name}"][value="${v}"]`);
+        if (el) { el.checked = true; el.closest('.check-item')?.classList.add('selected'); }
+        return;
+      }
+      if (k.startsWith('svg_')) {
+        const svgId = k.slice(4);
+        const svg = document.getElementById(svgId);
+        if (svg && parseInt(v) > 0) {
+          svg.dataset.state = 0;
+          const times = parseInt(v);
+          const fn = svgId.includes('dep_') ? cycleCircle : (svgId.includes('ee') ? cycleSiNo : cycleState4);
+          const baseId = svgId.replace('_svg','');
+          for(let t=0;t<times;t++) fn(baseId);
+        }
+        return;
+      }
+      const el = document.getElementById(k);
+      if (el) el.value = v;
+    });
+    showToast('✅ Borrador cargado');
+  } catch(e) { showToast('Error al cargar: ' + e.message); }
+}
+
+// Load on startup from sessionStorage
+window.addEventListener('load', () => {
+  const saved = sessionStorage.getItem('thc_inspeccion_borrador');
+  if (saved) {
+    if (confirm('¿Cargar borrador guardado anteriormente?')) cargarBorrador(saved);
+  }
+  // Add load button to bottom
+  const loadBtn = document.createElement('input');
+  loadBtn.type = 'file'; loadBtn.accept = '.json'; loadBtn.style.display = 'none';
+  loadBtn.onchange = e => { const r = new FileReader(); r.onload = ev => cargarBorrador(ev.target.result); r.readAsText(e.target.files[0]); };
+  document.body.appendChild(loadBtn);
+  window._loadBorradorInput = loadBtn;
+});
+
+// ===== RESUMEN CLIENTE =====
+function verResumenCliente() {
+  const modal = document.getElementById('modalResumen');
+  const body = document.getElementById('modalResumenBody');
+  body.innerHTML = generarHTMLResumen();
+  modal.style.display = 'block';
+}
+
+function generarHTMLResumen() {
+  const dir = document.getElementById('direccion')?.value || '—';
+  const cli = document.getElementById('cliente')?.value || '—';
+  const fecha = document.getElementById('fecha')?.value || '—';
+  const inspector = document.getElementById('inspector')?.value || '—';
+  const hallazgos = document.getElementById('hallazgos')?.value || '';
+  const urgentes = document.getElementById('recomendaciones_urgentes')?.value || '';
+  const mant = document.getElementById('recomendaciones_mant')?.value || '';
+
+  const fotosHTML = fotos.length > 0 ? `
+    <h3 style="color:#1a4a6b;font-size:14px;margin:20px 0 10px;border-bottom:1px solid #e0e0e0;padding-bottom:6px">📷 Registro Fotográfico</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
+      ${fotos.map(f => `
+        <div style="border:1px solid #ddd;border-radius:8px;overflow:hidden">
+          <img src="${f.src}" style="width:100%;height:140px;object-fit:cover;display:block">
+          <div style="padding:8px">
+            ${f.codigo ? `<div style="font-size:11px;font-weight:700;color:#1a4a6b;margin-bottom:3px">${f.codigo}</div>` : ''}
+            <div style="font-size:12px;color:#444">${f.nota || 'Sin descripción'}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : '';
+
+  return `
+    <div id="resumenImprimible" style="font-family:-apple-system,sans-serif;font-size:13px;color:#222">
+      <div style="text-align:center;padding:16px 0 20px;border-bottom:2px solid #1a4a6b;margin-bottom:20px">
+        <div style="font-size:18px;font-weight:700;color:#1a4a6b">INFORME DE INSPECCIÓN DE VIVIENDA</div>
+        <div style="font-size:12px;color:#666;margin-top:4px">Total Home Chile SPA · +56 9 9129 7505</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:12px">
+        <tr><td style="padding:5px 8px;background:#f5f4f0;font-weight:600;width:35%">Propiedad</td><td style="padding:5px 8px;border-bottom:1px solid #eee">${dir}</td></tr>
+        <tr><td style="padding:5px 8px;background:#f5f4f0;font-weight:600">Cliente</td><td style="padding:5px 8px;border-bottom:1px solid #eee">${cli}</td></tr>
+        <tr><td style="padding:5px 8px;background:#f5f4f0;font-weight:600">Fecha</td><td style="padding:5px 8px;border-bottom:1px solid #eee">${fecha}</td></tr>
+        <tr><td style="padding:5px 8px;background:#f5f4f0;font-weight:600">Inspector</td><td style="padding:5px 8px;border-bottom:1px solid #eee">${inspector}</td></tr>
+      </table>
+      ${hallazgos ? `<h3 style="color:#1a4a6b;font-size:14px;margin:0 0 8px;border-bottom:1px solid #e0e0e0;padding-bottom:6px">🔍 Hallazgos Principales</h3><p style="white-space:pre-wrap;line-height:1.7;margin-bottom:16px">${hallazgos}</p>` : ''}
+      ${urgentes ? `<h3 style="color:#c0392b;font-size:14px;margin:0 0 8px;border-bottom:1px solid #fdd;padding-bottom:6px">⚠️ Reparaciones Urgentes</h3><p style="white-space:pre-wrap;line-height:1.7;margin-bottom:16px">${urgentes}</p>` : ''}
+      ${mant ? `<h3 style="color:#b85c00;font-size:14px;margin:0 0 8px;border-bottom:1px solid #feecd8;padding-bottom:6px">🔧 Mantenimiento Preventivo</h3><p style="white-space:pre-wrap;line-height:1.7;margin-bottom:16px">${mant}</p>` : ''}
+      ${fotosHTML}
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid #ddd;font-size:11px;color:#888;text-align:center">
+        Informe generado por Total Home Chile SPA · Este documento es confidencial y de uso exclusivo del cliente.
+      </div>
+    </div>`;
+}
+
+// ===== EXPORTAR PDF =====
+function exportarPDF() {
+  const html = generarHTMLResumen();
+  const win = window.open('', '_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Informe Inspección THC</title>
+    <style>body{font-family:-apple-system,sans-serif;margin:20px}@media print{body{margin:0}}</style>
+    </head><body>${html}<script>window.onload=()=>{window.print();}<\/script></body></html>`);
+  win.document.close();
+  showToast('📄 Abriendo PDF para guardar...');
+}
+
+// ===== ENVIAR EMAIL =====
+function enviarEmail() {
+  const email = document.getElementById('email_cliente')?.value;
+  const dir = document.getElementById('direccion')?.value || 'propiedad';
+  const cli = document.getElementById('cliente')?.value || 'Cliente';
+  const fecha = document.getElementById('fecha')?.value || '';
+  const hallazgos = document.getElementById('hallazgos')?.value || '';
+  const urgentes = document.getElementById('recomendaciones_urgentes')?.value || '';
+  const mant = document.getElementById('recomendaciones_mant')?.value || '';
+
+  const subject = encodeURIComponent(`Informe Inspección – ${dir}`);
+  const body = encodeURIComponent(
+    `Estimado/a ${cli},\n\nAdjunto encontrará el resumen de la inspección realizada el ${fecha} en ${dir}.\n\n` +
+    (hallazgos ? `HALLAZGOS PRINCIPALES:\n${hallazgos}\n\n` : '') +
+    (urgentes ? `REPARACIONES URGENTES:\n${urgentes}\n\n` : '') +
+    (mant ? `MANTENIMIENTO PREVENTIVO:\n${mant}\n\n` : '') +
+    `Atentamente,\nTotal Home Chile SPA\n+56 9 9129 7505`
+  );
+
+  const mailto = `mailto:${email || ''}?subject=${subject}&body=${body}`;
+  window.location.href = mailto;
+  showToast('✉️ Abriendo cliente de email...');
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+updateNav();
+updateProgress();
+</script>
+<!-- PWA Manifest inline -->
+<script>
+// ===== PWA SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'thc-v1';
+    const FILES = [location.href];
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const blob = new Blob([sw], {type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url);
+}
+
+// ===== SUPABASE CONFIG (reemplaza con tus credenciales) =====
+const SUPABASE_URL = 'https://yhwjwnpdetzfikxxexfn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable__qkIU_ZCbkLl-V-bgLwBzQ_1TgthSfT';
+let supabaseReady = false;
+
+async function initSupabase() {
+  try {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    window.sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    supabaseReady = true;
+    console.log('Supabase conectado ✅');
+  } catch(e) { console.log('Supabase no disponible:', e); }
+}
+initSupabase();
+
+// ===== GUARDAR REPORTE EN SUPABASE =====
+async function guardarEnNube(datos) {
+  if (!supabaseReady) return false;
+  try {
+    const { error } = await window.sb.from('reportes').insert([datos]);
+    return !error;
+  } catch(e) { return false; }
+}
+
+// ===== CARGAR ESTADÍSTICAS =====
+async function cargarEstadisticas() {
+  if (!supabaseReady) {
+    // Usar datos locales si no hay Supabase
+    renderEstadisticasLocales();
+    return;
+  }
+  try {
+    const { data } = await window.sb.from('reportes').select('*').order('created_at', { ascending: false });
+    if (data) renderEstadisticas(data);
+  } catch(e) { renderEstadisticasLocales(); }
+}
+
+function renderEstadisticasLocales() {
+  // Lee reportes guardados localmente
+  const reportes = JSON.parse(localStorage.getItem('thc_reportes') || '[]');
+  renderEstadisticas(reportes);
+}
+
+function renderEstadisticas(reportes) {
+  const el = document.getElementById('statsContainer');
+  if (!el) return;
+  if (reportes.length === 0) {
+    el.innerHTML = '<p style="color:var(--text3);font-size:13px;text-align:center;padding:20px">Aún no hay reportes guardados.</p>';
+    return;
+  }
+
+  // Comunas
+  const comunas = {};
+  reportes.forEach(r => { const c = r.comuna || 'Sin comuna'; comunas[c] = (comunas[c]||0)+1; });
+  const topComunas = Object.entries(comunas).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  // Fallas recurrentes
+  const fallas = {};
+  reportes.forEach(r => {
+    const h = r.hallazgos || '';
+    const matches = h.match(/\d{3}-\d{2}/g) || [];
+    matches.forEach(m => { fallas[m] = (fallas[m]||0)+1; });
+  });
+  const topFallas = Object.entries(fallas).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  // Tipos de vivienda
+  const tipos = {};
+  reportes.forEach(r => { const t = r.tipo_residencia || 'Sin tipo'; tipos[t] = (tipos[t]||0)+1; });
+
+  const maxC = topComunas[0]?.[1] || 1;
+  const maxF = topFallas[0]?.[1] || 1;
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px">
+      <div style="background:var(--accent-light);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:var(--accent)">${reportes.length}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">Inspecciones totales</div>
+      </div>
+      <div style="background:var(--accent2-light);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:var(--accent2)">${Object.keys(comunas).length}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">Comunas</div>
+      </div>
+      <div style="background:var(--warn-light);border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:28px;font-weight:700;color:var(--warn)">${Object.keys(fallas).length}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">Tipos de falla</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;color:var(--accent);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--accent-light)">📍 Top comunas</div>
+      ${topComunas.map(([c,n]) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+          <span style="font-size:12px;color:var(--text);width:130px;flex-shrink:0">${c}</span>
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(n/maxC*100)}%;background:var(--accent);border-radius:4px"></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;color:var(--accent);width:20px;text-align:right">${n}</span>
+        </div>`).join('')}
+    </div>
+
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:600;color:#c0392b;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #fdecea">⚠️ Fallas más frecuentes</div>
+      ${topFallas.length ? topFallas.map(([f,n]) => `
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px">
+          <span style="font-size:12px;color:var(--text);width:70px;flex-shrink:0;font-family:monospace">${f}</span>
+          <div style="flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(n/maxF*100)}%;background:#c0392b;border-radius:4px"></div>
+          </div>
+          <span style="font-size:12px;font-weight:600;color:#c0392b;width:20px;text-align:right">${n}</span>
+        </div>`).join('') : '<p style="font-size:12px;color:var(--text3)">Completa el campo "Hallazgos" con códigos de área para ver fallas.</p>'}
+    </div>
+
+    <div>
+      <div style="font-size:13px;font-weight:600;color:var(--accent2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--accent2-light)">🏠 Tipos de vivienda</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${Object.entries(tipos).map(([t,n]) => `
+          <span style="background:var(--accent2-light);color:var(--accent2);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500">${t} <strong>${n}</strong></span>
+        `).join('')}
+      </div>
+    </div>
+
+    <div style="margin-top:20px">
+      <div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)">📋 Últimos reportes</div>
+      ${reportes.slice(0,5).map(r => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <div>
+            <div style="font-weight:500;color:var(--text)">${r.direccion || 'Sin dirección'}</div>
+            <div style="color:var(--text3);font-size:11px">${r.cliente || ''} · ${r.fecha || ''}</div>
+          </div>
+          <span style="background:var(--accent-light);color:var(--accent);padding:3px 8px;border-radius:10px;font-size:11px">${r.comuna || '—'}</span>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ===== ENVIAR POR WHATSAPP =====
+function enviarWhatsApp() {
+  const tel = document.getElementById('tel_cliente_ws')?.value || document.getElementById('tel_cliente')?.value || '';
+  const dir = document.getElementById('direccion')?.value || 'la propiedad';
+  const cli = document.getElementById('cliente')?.value || 'Cliente';
+  const fecha = document.getElementById('fecha')?.value || '';
+  const hallazgos = document.getElementById('hallazgos')?.value || '';
+  const urgentes = document.getElementById('recomendaciones_urgentes')?.value || '';
+
+  const msg = encodeURIComponent(
+    `*INFORME DE INSPECCIÓN – Total Home Chile SPA*
+
+` +
+    `📍 *Propiedad:* ${dir}
+` +
+    `👤 *Cliente:* ${cli}
+` +
+    `📅 *Fecha:* ${fecha}
+
+` +
+    (hallazgos ? `🔍 *Hallazgos principales:*
+${hallazgos}
+
+` : '') +
+    (urgentes ? `⚠️ *Reparaciones urgentes:*
+${urgentes}
+
+` : '') +
+    `_Total Home Chile SPA · +56 9 9129 7505_`
+  );
+
+  const phone = tel.replace(/\D/g,'');
+  const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
+  window.open(url, '_blank');
+  showToast('📱 Abriendo WhatsApp...');
+}
+
+// ===== GUARDAR REPORTE COMPLETO =====
+async function guardarReporteCompleto() {
+  const datos = {
+    direccion: document.getElementById('direccion')?.value || '',
+    cliente: document.getElementById('cliente')?.value || '',
+    comuna: document.getElementById('comuna')?.value || '',
+    ciudad: document.getElementById('ciudad')?.value || '',
+    region: document.getElementById('region')?.value || '',
+    fecha: document.getElementById('fecha')?.value || '',
+    inspector: document.getElementById('inspector')?.value || '',
+    tipo_residencia: document.querySelector('input[name="tipo_res"]:checked')?.value || '',
+    hallazgos: document.getElementById('hallazgos')?.value || '',
+    recomendaciones_urgentes: document.getElementById('recomendaciones_urgentes')?.value || '',
+    recomendaciones_mant: document.getElementById('recomendaciones_mant')?.value || '',
+    created_at: new Date().toISOString()
+  };
+
+  // Guardar localmente siempre
+  const reportes = JSON.parse(localStorage.getItem('thc_reportes') || '[]');
+  reportes.unshift(datos);
+  localStorage.setItem('thc_reportes', JSON.stringify(reportes.slice(0, 100)));
+
+  // Intentar guardar en nube
+  const enNube = await guardarEnNube(datos);
+  showToast(enNube ? '✅ Reporte guardado en la nube' : '✅ Reporte guardado localmente');
+
+  // Actualizar estadísticas si estamos en esa sección
+  if (currentSection === 7) cargarEstadisticas();
+}
+</script>
+
+</body>
+</html>
